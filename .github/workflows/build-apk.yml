@@ -13,10 +13,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install
+
+      - run: npm install --legacy-peer-deps
+
       - run: npm test -- --ci
 
   apk:
@@ -34,21 +37,12 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Accept Android licenses and install SDK packages
-        env:
-          ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
-        run: |
-          yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
-          "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" \
-            "platform-tools" \
-            "platforms;android-35" \
-            "build-tools;35.0.0"
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
 
       - name: Install dependencies
-        run: npm install
-
-      - name: Align Expo package versions
-        run: npx expo install --fix
+        run: npm install --legacy-peer-deps
 
       - name: Generate native Android project
         run: npx expo prebuild --platform android --clean --no-install
@@ -58,15 +52,15 @@ jobs:
         run: ./gradlew assembleRelease --no-daemon -Dorg.gradle.jvmargs="-Xmx4g" -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
 
       - name: Rename APK
-        run: cp android/app/build/outputs/apk/release/app-release.apk SRGI-ERP.apk
+        run: cp android/app/build/outputs/apk/release/app-release.apk Shri-Raghav-Granite.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: SRGI-ERP-apk
-          path: SRGI-ERP.apk
+          name: Shri-Raghav-Granite-apk
+          path: Shri-Raghav-Granite.apk
 
       - name: Attach APK to GitHub Release (tag builds)
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          files: SRGI-ERP.apk
+          files: Shri-Raghav-Granite.apk
